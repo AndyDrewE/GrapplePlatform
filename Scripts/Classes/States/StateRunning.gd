@@ -10,7 +10,7 @@ func physics_update(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_accept"):
 		jump_impulse()
 	
-	if Input.is_action_just_pressed("ui_shoot"):
+	if Input.is_action_just_pressed("toggle_grapple"):
 		finished.emit(self, "StateGrappling")
 	
 	if not actor.is_on_floor():

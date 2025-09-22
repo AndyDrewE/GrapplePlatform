@@ -16,7 +16,7 @@ func physics_update(delta: float) -> void:
 		if actor.velocity.y < 0:
 			actor.velocity.y = -actor.velocity.y*0.5
 	
-	if Input.is_action_just_pressed("ui_shoot"):
+	if Input.is_action_just_pressed("toggle_grapple"):
 		finished.emit(self, "StateGrappling")
 	
 	if actor.is_on_wall_only():

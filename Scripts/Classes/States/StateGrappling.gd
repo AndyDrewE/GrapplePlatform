@@ -53,10 +53,40 @@ func physics_update(delta: float) -> void:
 		rope_length = min(actor.MAX_GRAPPLE_DIST, rope_length + actor.REEL_SPEED * delta)
 
 	#Release
-	if Input.is_action_just_pressed("ui_shoot"):
+	if Input.is_action_just_pressed("toggle_grapple"):
 		finished.emit(self, "StateAirborne")
 
 func grapple():
+	actor.grapple_raycast.enabled = true
+	
+	var dir = Vector2.ZERO
+	
+	
+	var travel_direction = actor.grapple_raycast.to_local(actor.velocity.normalized())
+	print(travel_direction)
+	
+	#Aim the ray in the direction that the actor is moving
+	var grapple_direction = travel_direction * actor.MAX_GRAPPLE_DIST
+	actor.grapple_raycast.target_position = grapple_direction
+	
+	#query immediately
+	actor.grapple_raycast.force_raycast_update()
+	var hit = actor.grapple_raycast.is_colliding()
+	if hit:
+		grapple_point = actor.grapple_raycast.get_collision_point()
+		var collision_normal = actor.grapple_raycast.get_collision_normal()
+		#check if collision is on bottom
+		if collision_normal == Vector2.DOWN:
+			rope_length = (actor.global_position - grapple_point).length()
+		else:
+			hit = false
+		
+	# turn the node off regardless; we only needed it to find the hit
+	actor.grapple_raycast.enabled = false
+	return hit
+
+
+func grapple_old():
 	actor.grapple_raycast.enabled = true
 	
 	# Aim the ray in LOCAL space, then cast once
