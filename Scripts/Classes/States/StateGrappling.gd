@@ -59,15 +59,29 @@ func physics_update(delta: float) -> void:
 func grapple():
 	actor.grapple_raycast.enabled = true
 	
-	var dir = Vector2.ZERO
+	var direction = Vector2.ZERO
 	
+	#If we're traveling right, shoot grapple up at a 45 degree to the right
+	#Left, shoot it to the left
+	if actor.velocity.length() == 0:
+		#point the grapple up
+		direction = Vector2.UP
+	else:
+		#Convert direction to raycast's local space
+		var raycast_global_position = actor.grapple_raycast.global_position
+		direction = actor.grapple_raycast.to_local(raycast_global_position + actor.velocity) - actor.grapple_raycast.to_local(raycast_global_position)
+		direction = direction.normalized()
+		
+		#check which direction we're facing
+		if direction.x > 0:
+			direction = Vector2.from_angle(-PI/4)
+		elif direction.x <0:
+			direction = Vector2.from_angle(-3 * PI/4)
+		else:
+			direction = Vector2.from_angle(-PI/2)
 	
-	var travel_direction = actor.grapple_raycast.to_local(actor.velocity.normalized())
-	print(travel_direction)
-	
-	#Aim the ray in the direction that the actor is moving
-	var grapple_direction = travel_direction * actor.MAX_GRAPPLE_DIST
-	actor.grapple_raycast.target_position = grapple_direction
+	#Aim the ray in the target direction 
+	actor.grapple_raycast.target_position = direction * actor.MAX_GRAPPLE_DIST
 	
 	#query immediately
 	actor.grapple_raycast.force_raycast_update()
@@ -80,33 +94,7 @@ func grapple():
 			rope_length = (actor.global_position - grapple_point).length()
 		else:
 			hit = false
-		
-	# turn the node off regardless; we only needed it to find the hit
-	actor.grapple_raycast.enabled = false
-	return hit
-
-
-func grapple_old():
-	actor.grapple_raycast.enabled = true
 	
-	# Aim the ray in LOCAL space, then cast once
-	var to_mouse_local = actor.grapple_raycast.to_local(actor.get_global_mouse_position())
-	if to_mouse_local.length() > actor.MAX_GRAPPLE_DIST:
-		to_mouse_local = to_mouse_local.normalized() * actor.MAX_GRAPPLE_DIST
-	actor.grapple_raycast.target_position = to_mouse_local
-	
-	#query immediately
-	actor.grapple_raycast.force_raycast_update()
-	var hit = actor.grapple_raycast.is_colliding()
-	if hit:
-		grapple_point = actor.grapple_raycast.get_collision_point()
-		var collision_normal = actor.grapple_raycast.get_collision_normal()
-		#check if collision is on bottom
-		if collision_normal == Vector2.DOWN:
-			rope_length = (actor.global_position - grapple_point).length()
-		else:
-			hit = false
-		
 	# turn the node off regardless; we only needed it to find the hit
 	actor.grapple_raycast.enabled = false
 	return hit
